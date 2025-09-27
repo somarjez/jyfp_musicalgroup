@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musical Groups - Interactive Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+            width: 95vw;
+            height: 95vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .two-column-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .side-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .title {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            color: #ffffff;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .subtitle {
+            font-size: 1.4em;
+            margin-bottom: 32px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+        }
+        
+        .setup-screen {
+            display: block;
+        }
+        
+        .game-screen {
+            display: none;
+        }
+        
+        .results-screen {
+            display: none;
+        }
+
+        .grouping-screen {
+            display: none;
+        }
+        
+        .video-container {
+            margin: 20px 0;
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            margin: 20px auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 315px;
+            border: none;
+            opacity: 0;
+            position: absolute;
+            z-index: -1;
+        }
+
+        .music-indicator {
+            margin: 20px 0;
+            padding: 24px 32px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.6em;
+            font-weight: 600;
+            animation: musicPulse 2s infinite;
+            color: #ffffff;
+        }
+
+        @keyframes musicPulse {
+            0% { 
+                background: rgba(255, 255, 255, 0.15);
+                transform: scale(1);
+            }
+            50% { 
+                background: rgba(255, 255, 255, 0.25);
+                transform: scale(1.02);
+            }
+            100% { 
+                background: rgba(255, 255, 255, 0.15);
+                transform: scale(1);
+            }
+        }
+
+        .music-indicator.stopped {
+            animation: none;
+            background: rgba(128, 128, 128, 0.2);
+            border-color: rgba(128, 128, 128, 0.3);
+            transform: scale(1);
+        }
+
+        .grouping-instruction {
+            font-size: 6vw;
+            margin: 20px 0;
+            color: #ffffff;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            animation: urgentPulse 0.8s infinite;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .grouping-announcement {
+            font-size: 4vw;
+            margin: 10px 0;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 600;
+            animation: announcementGlow 1.5s infinite alternate;
+        }
+
+        @keyframes announcementGlow {
+            0% { 
+                color: rgba(255, 255, 255, 0.9);
+                text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            }
+            100% { 
+                color: #ffffff;
+                text-shadow: 0 0 24px rgba(255, 255, 255, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        @keyframes urgentPulse {
+            0% { 
+                transform: scale(1);
+                color: #ffffff;
+            }
+            50% { 
+                transform: scale(1.05);
+                color: #f8f9ff;
+            }
+            100% { 
+                transform: scale(1);
+                color: #ffffff;
+            }
+        }
+
+        .countdown-timer {
+            font-size: 10vw;
+            margin: 20px 0;
+            color: #ffffff;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            font-weight: 800;
+            animation: countdownPulse 1s infinite;
+        }
+
+        .countdown-timer.urgent {
+            color: #ff4757;
+            animation: urgentCountdown 0.5s infinite;
+        }
+
+        @keyframes countdownPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes urgentCountdown {
+            0% { 
+                transform: scale(1);
+                color: #ff4757;
+            }
+            50% { 
+                transform: scale(1.3);
+                color: #ffffff;
+            }
+            100% { 
+                transform: scale(1);
+                color: #ff4757;
+            }
+        }
+
+        .sfx-indicator {
+            margin: 16px 0;
+            padding: 20px 24px;
+            background: rgba(255, 71, 87, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            font-size: 1.2em;
+            font-weight: 600;
+            animation: sfxPulse 0.6s infinite;
+            color: #ff4757;
+        }
+
+        @keyframes sfxPulse {
+            0% { 
+                background: rgba(255, 71, 87, 0.2);
+                transform: scale(1);
+            }
+            50% { 
+                background: rgba(255, 71, 87, 0.3);
+                transform: scale(1.02);
+            }
+            100% { 
+                background: rgba(255, 71, 87, 0.2);
+                transform: scale(1);
+            }
+        }
+        
+        input[type="number"] {
+            padding: 16px 20px;
+            font-size: 1.3em;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            margin: 16px;
+            width: 200px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        input[type="number"]::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        button {
+            padding: 16px 32px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 12px;
+            margin: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+        }
+        
+        .start-btn:disabled {
+            background: rgba(128, 128, 128, 0.5);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #ff4757 0%, #ff3742 100%);
+            color: white;
+            box-shadow: 0 8px 16px rgba(255, 71, 87, 0.3);
+        }
+        
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(255, 71, 87, 0.4);
+        }
+        
+        .group-display {
+            font-size: 12vw;
+            margin: 20px 0;
+            color: #ffffff;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            animation: pulse 1s infinite;
+            font-weight: 800;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        
+        .game-info {
+            font-size: 1.4em;
+            margin: 12px 0;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+        
+        .music-status {
+            margin: 20px 0;
+            padding: 20px 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            font-size: 1.2em;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 32px 0;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 4px;
+        }
+        
+        .winners {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 32px;
+            margin: 32px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .winners h3 {
+            color: #ffffff;
+            margin-bottom: 24px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+        
+        .eliminated {
+            background: rgba(255, 71, 87, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 32px;
+            margin: 32px 0;
+            border: 1px solid rgba(255, 71, 87, 0.2);
+        }
+        
+        .eliminated h3 {
+            color: #ff4757;
+            margin-bottom: 24px;
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+        
+        .final-results {
+            font-size: 1.8em;
+            margin: 32px 0;
+            font-weight: 500;
+        }
+        
+        .warning {
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+            margin: 20px 0;
+            font-size: 1.1em;
+            font-weight: 400;
+        }
+
+        /* Hidden audio elements */
+        .audio-container {
+            display: none;
+        }
+
+        /* Modern card styling for game history */
+        .game-history-card {
+            margin: 16px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        .game-history-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Hidden Audio Elements for SFX -->
+        <div class="audio-container">
+            <audio id="heartbeatSFX" loop>
+                <!-- Heartbeat sound from freesound -->
+                <source src="https://www.soundjay.com/misc/sounds/heartbeat-01a.wav" type="audio/wav">
+                <!-- Backup heartbeat sound -->
+                <source src="https://www.zapsplat.com/wp-content/uploads/2015/sound-effects-library/cartoon_heart_beat_fast_001.mp3" type="audio/mpeg">
+            </audio>
+            
+            <audio id="tensionSFX" loop>
+                <!-- Tension/suspense music -->
+                <source src="https://www.soundjay.com/misc/sounds/suspense-01.wav" type="audio/wav">
+                <!-- Backup tension sound -->
+                <source src="https://www.zapsplat.com/wp-content/uploads/2015/sound-effects-library/horror_tension_building_musical_accent_001.mp3" type="audio/mpeg">
+            </audio>
+            
+            <!-- Emergency Countdown Beep SFX -->
+            <iframe id="emergencySFX" 
+                    src="" 
+                    title="Emergency SFX" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen
+                    style="width: 1px; height: 1px; opacity: 0; position: absolute; z-index: -1;">
+            </iframe>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="setupScreen" class="setup-screen">
+            <h1 class="title">🎵 Musical Groups</h1>
+            <p class="subtitle">Interactive Team Formation Game</p>
+            
+            <div>
+                <label for="playerCount" style="font-size: 1.4em; font-weight: 500;">Enter total number of participants:</label><br>
+                <input type="number" id="playerCount" min="11" max="100" placeholder="e.g., 20">
+            </div>
+            
+            <div class="warning">
+                * Music will play from YouTube and stop at random times!<br>
+                * Intense sound effects will play during formation phase!
+            </div>
+            
+            <button class="start-btn" onclick="startGame()">Start Game</button>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="gameScreen" class="game-screen">
+            <div class="two-column-layout">
+                <div class="main-content">
+                    <h2 style="font-size: 3vw; margin-bottom: 24px; font-weight: 600;">🎵 Listen for the Music!</h2>
+                    
+                    <!-- Hidden YouTube Video Container (for audio only) -->
+                    <div class="video-container" id="videoContainer">
+                        <iframe id="youtubePlayer" 
+                                src="" 
+                                title="Background Music" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    
+                    <!-- Visual Music Indicator -->
+                    <div class="music-indicator" id="musicIndicator" style="display: none;">
+                        🎵 Background Music Playing 🎵
+                    </div>
+                    
+                    <div class="group-display" id="groupSize">?</div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                
+                <div class="side-info">
+                    <div class="music-status" id="musicStatus">Get Ready... 🎵</div>
+                    
+                    <div class="game-info" style="font-size: 2vw;">
+                        <div style="margin: 16px 0;">Round: <span id="currentRound">1</span></div>
+                        <div style="margin: 16px 0;">Participants Remaining: <span id="playersRemaining">0</span></div>
+                    </div>
+                    
+                    <button class="start-btn" id="nextRoundBtn" onclick="nextRound()" style="display:none;">Next Round</button>
+                    <button class="reset-btn" onclick="resetGame()">Reset Game</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grouping Screen -->
+        <div id="groupingScreen" class="grouping-screen">
+            <div class="two-column-layout">
+                <div class="main-content">
+                    <div class="grouping-announcement" id="groupingAnnouncement">
+                        🎯 Form Teams Now! 🎯
+                    </div>
+                    
+                    <div class="grouping-instruction" id="groupingInstruction">
+                        FORM GROUPS OF 5!
+                    </div>
+                    
+                    <div style="font-size: 3vw; color: rgba(255, 255, 255, 0.9); margin: 20px 0; font-weight: 600;">
+                        ⏰ Move Quickly! ⏰
+                    </div>
+
+                    <!-- SFX Indicator -->
+                    <div class="sfx-indicator" id="sfxIndicator" style="display: none;">
+                        💓 Intense SFX Playing 💓
+                    </div>
+                </div>
+                
+                <div class="side-info">
+                    <div class="countdown-timer" id="countdownTimer">15</div>
+                    
+                    <button class="start-btn" id="groupingDoneBtn" onclick="finishGrouping()" style="font-size: 1.8vw; padding: 20px 35px; margin: 20px 0;">
+                        Formation Complete - Continue
+                    </button>
+                    
+                    <button class="reset-btn" onclick="resetGame()" style="font-size: 1.2vw; padding: 15px 25px;">Reset Game</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="results-screen">
+            <h2 style="font-size: 3em; font-weight: 700;">🎉 Game Complete!</h2>
+            
+            <div class="final-results">
+                <div class="winners">
+                    <h3>🏆 Winners!</h3>
+                    <div id="winnerCount" style="font-size: 1.8em;">0 participants made it to the end!</div>
+                </div>
+            </div>
+            
+            <div id="gameHistory"></div>
+            
+            <button class="start-btn" onclick="resetGame()" style="font-size: 1.5em;">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            totalPlayers: 0,
+            currentPlayers: 0,
+            round: 1,
+            gameHistory: [],
+            isPlaying: false,
+            minMusicDuration: 10000,  // Minimum 10 seconds
+            maxMusicDuration: 30000, // Maximum 30 seconds
+            currentMusicDuration: 0,
+            timer: null,
+            progressTimer: null,
+            countdownTimer: null,
+            currentGroupSize: 0,
+            youtubeVideoId: 'NOkjVIGxju0', // Squid Game Mingle Music
+            // Array of intense SFX YouTube video IDs for variety
+            intenseSFXVideos: [
+                'dQw4w9WgXcQ', // Horror tension music
+                'kXYiU_JCYtU', // Heartbeat with horror ambience
+                'ScMzIvxBSi4', // Emergency alarm/siren sounds
+                'y6120QOlsfU', // Dramatic countdown music
+                'X_8Nh5XfRw0', // Intense movie trailer music  
+                'oHg5SJYRHA0', // Suspenseful orchestral music
+                'ZXsQAXx_ao0', // Thriller/horror soundtrack
+                'hT_nvWreIhg', // Ticking clock with tension
+                'GtL1huin9EE', // Action movie intense music
+                'Sagg08DrO5U', // Dark ambient horror sounds
+                'jfKfPfyJRdk', // Epic battle/war music
+                'LDU_Txk06tM', // Psycho thriller soundtrack
+                'CevxZvSJLk8', // Industrial/mechanical sounds
+                'wGX4obVl64w', // Dramatic chase music
+                'QH2-TGUlwu4' // Final countdown epic music
+            ],
+            currentSFXIndex: 0
+        };
+
+        // Audio management for SFX
+        let audioContext = null;
+        let currentSFXFrame = null;
+
+        function initializeAudio() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            } catch (error) {
+                console.log('Web Audio API not supported, using fallback methods');
+            }
+        }
+
+        function playIntenseSFX() {
+            // Select a random SFX video for variety
+            const randomIndex = Math.floor(Math.random() * gameState.intenseSFXVideos.length);
+            const selectedSFXVideoId = gameState.intenseSFXVideos[randomIndex];
+            gameState.currentSFXIndex = randomIndex;
+            
+            console.log(`Selected SFX video ${randomIndex + 1}/${gameState.intenseSFXVideos.length}: ${selectedSFXVideoId}`);
+
+            // Method 1: Try to play local audio files (may not work due to CORS)
+            try {
+                const heartbeat = document.getElementById('heartbeatSFX');
+                const tension = document.getElementById('tensionSFX');
+                
+                heartbeat.volume = 0.6;
+                tension.volume = 0.4;
+                
+                heartbeat.play().catch(() => console.log('Local heartbeat audio failed'));
+                tension.play().catch(() => console.log('Local tension audio failed'));
+            } catch (error) {
+                console.log('Local audio playback failed');
+            }
+
+            // Method 2: Use YouTube video with intense SFX as primary method
+            const emergencyFrame = document.getElementById('emergencySFX');
+            const intenseSFXUrl = `https://www.youtube.com/embed/${selectedSFXVideoId}?autoplay=1&mute=0&controls=0&loop=1&playlist=${selectedSFXVideoId}&start=0&volume=80`;
+            
+            emergencyFrame.src = intenseSFXUrl;
+            currentSFXFrame = emergencyFrame;
+            
+            // Show SFX indicator with current selection
+            const sfxIndicator = document.getElementById('sfxIndicator');
+            const sfxTypes = [
+                '💀 HORROR TENSION', '💓 HEARTBEAT HORROR', '🚨 EMERGENCY ALARM', 
+                '⏰ DRAMATIC COUNTDOWN', '🎬 TRAILER MUSIC', '🎼 SUSPENSE ORCHESTRAL',
+                '🔪 THRILLER SOUNDTRACK', '⏱️ TICKING TENSION', '⚔️ BATTLE MUSIC',
+                '🌑 DARK AMBIENT', '🎯 EPIC MUSIC', '🧠 PSYCHO THRILLER',
+                '⚙️ INDUSTRIAL SOUNDS', '🏃 CHASE MUSIC', '🔥 FINAL COUNTDOWN'
+            ];
+            
+            sfxIndicator.innerHTML = `${sfxTypes[randomIndex]} PLAYING`;
+            sfxIndicator.style.display = 'block';
+            
+            console.log(`Playing intense SFX: ${sfxTypes[randomIndex]}`);
+        }
+
+        function stopIntenseSFX() {
+            // Stop local audio files
+            try {
+                const heartbeat = document.getElementById('heartbeatSFX');
+                const tension = document.getElementById('tensionSFX');
+                
+                heartbeat.pause();
+                heartbeat.currentTime = 0;
+                tension.pause();
+                tension.currentTime = 0;
+            } catch (error) {
+                console.log('Error stopping local audio');
+            }
+
+            // Stop YouTube SFX
+            if (currentSFXFrame) {
+                currentSFXFrame.src = '';
+                currentSFXFrame = null;
+            }
+            
+            // Hide SFX indicator
+            const sfxIndicator = document.getElementById('sfxIndicator');
+            sfxIndicator.style.display = 'none';
+            
+            console.log('Stopped intense SFX');
+        }
+
+        // Create varied synthetic intense sounds using Web Audio API (fallback)
+        function createSyntheticIntenseSFX() {
+            if (!audioContext) return;
+            
+            try {
+                // Rotate through different synthetic sound types
+                const sfxType = gameState.currentSFXIndex % 5;
+                
+                switch(sfxType) {
+                    case 0: // Heartbeat
+                        createHeartbeatSound();
+                        break;
+                    case 1: // Alarm/Siren
+                        createAlarmSound();
+                        break;
+                    case 2: // Ticking Clock
+                        createTickingSound();
+                        break;
+                    case 3: // Drone/Tension
+                        createDroneSound();
+                        break;
+                    case 4: // Pulse/Beep
+                        createPulseSound();
+                        break;
+                }
+                
+            } catch (error) {
+                console.log('Synthetic audio creation failed');
+            }
+        }
+
+        function createHeartbeatSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(80, audioContext.currentTime);
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+            
+            setTimeout(() => {
+                if (document.getElementById('groupingScreen').style.display !== 'none') {
+                    createSyntheticIntenseSFX();
+                }
+            }, 800);
+        }
+
+        function createAlarmSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(1500, audioContext.currentTime + 0.5);
+            oscillator.type = 'square';
+            
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+            
+            setTimeout(() => {
+                if (document.getElementById('groupingScreen').style.display !== 'none') {
+                    createSyntheticIntenseSFX();
+                }
+            }, 600);
+        }
+
+        function createTickingSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(2000, audioContext.currentTime);
+            oscillator.type = 'square';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.05);
+            
+            setTimeout(() => {
+                if (document.getElementById('groupingScreen').style.display !== 'none') {
+                    createSyntheticIntenseSFX();
+                }
+            }, 500);
+        }
+
+        function createDroneSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(100, audioContext.currentTime);
+            oscillator.frequency.linearRampToValueAtTime(120, audioContext.currentTime + 2);
+            oscillator.type = 'triangle';
+            
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 2);
+            
+            setTimeout(() => {
+                if (document.getElementById('groupingScreen').style.display !== 'none') {
+                    createSyntheticIntenseSFX();
+                }
+            }, 2000);
+        }
+
+        function createPulseSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.4, audioContext.currentTime + 0.1);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+            
+            setTimeout(() => {
+                if (document.getElementById('groupingScreen').style.display !== 'none') {
+                    createSyntheticIntenseSFX();
+                }
+            }, 400);
+        }
+
+        function startGame() {
+            const playerCount = parseInt(document.getElementById('playerCount').value);
+            
+            if (!playerCount || playerCount < 11) {
+                alert('Please enter a valid number of players (minimum 11)');
+                return;
+            }
+
+            gameState.totalPlayers = playerCount;
+            gameState.currentPlayers = playerCount;
+            gameState.round = 1;
+            gameState.gameHistory = [];
+
+            initializeAudio();
+
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('playersRemaining').textContent = playerCount;
+            
+            startRound();
+        }
+
+        function startRound() {
+            if (gameState.currentPlayers <= 10) {
+                endGame();
+                return;
+            }
+
+            gameState.isPlaying = true;
+            
+            // Generate random music duration for this round
+            gameState.currentMusicDuration = Math.floor(
+                Math.random() * (gameState.maxMusicDuration - gameState.minMusicDuration + 1)
+            ) + gameState.minMusicDuration;
+
+            document.getElementById('currentRound').textContent = gameState.round;
+            document.getElementById('playersRemaining').textContent = gameState.currentPlayers;
+            document.getElementById('nextRoundBtn').style.display = 'none';
+            document.getElementById('groupSize').textContent = '?';
+            document.getElementById('musicStatus').innerHTML = 
+                `🎵 Music Playing...<br><small>Will stop randomly between ${gameState.minMusicDuration/1000}-${gameState.maxMusicDuration/1000} seconds!</small>`;
+
+            // Load and play YouTube video
+            loadYouTubeVideo();
+
+            // Start progress bar with random duration
+            startProgressBar();
+
+            // Stop music after random time and show group size
+            gameState.timer = setTimeout(() => {
+                stopMusic();
+                showGroupSize();
+            }, gameState.currentMusicDuration);
+        }
+
+        function loadYouTubeVideo() {
+            const iframe = document.getElementById('youtubePlayer');
+            const videoContainer = document.getElementById('videoContainer');
+            const musicIndicator = document.getElementById('musicIndicator');
+            
+            // YouTube embed URL with autoplay - starts from beginning each time
+            const embedUrl = `https://www.youtube.com/embed/${gameState.youtubeVideoId}?autoplay=1&mute=0&controls=0&loop=1&playlist=${gameState.youtubeVideoId}&start=0`;
+            
+            iframe.src = embedUrl;
+            // Don't show video container, but show music indicator
+            musicIndicator.style.display = 'block';
+            musicIndicator.classList.remove('stopped');
+            
+            console.log(`Round ${gameState.round}: Music will play for ${gameState.currentMusicDuration/1000} seconds`);
+        }
+
+        function stopMusic() {
+            const iframe = document.getElementById('youtubePlayer');
+            const videoContainer = document.getElementById('videoContainer');
+            const musicIndicator = document.getElementById('musicIndicator');
+            
+            // Stop the video by removing the src
+            iframe.src = '';
+            
+            // Update music indicator to show stopped state
+            musicIndicator.classList.add('stopped');
+            musicIndicator.innerHTML = '🔇 MUSIC STOPPED 🔇';
+            
+            document.getElementById('musicStatus').innerHTML = 
+                `🔇 MUSIC STOPPED!<br><small>Music played for ${gameState.currentMusicDuration/1000} seconds</small>`;
+                
+            clearInterval(gameState.progressTimer);
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        function startProgressBar() {
+            const progressFill = document.getElementById('progressFill');
+            let progress = 0;
+            const increment = 100 / (gameState.currentMusicDuration / 100);
+
+            gameState.progressTimer = setInterval(() => {
+                progress += increment;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(gameState.progressTimer);
+                }
+                progressFill.style.width = progress + '%';
+            }, 100);
+        }
+
+        function showGroupSize() {
+            // Improved group size calculation for more rounds and fun
+            let groupSize;
+            
+            if (gameState.currentPlayers <= 10) {
+                // End game condition - don't start a new round
+                endGame();
+                return;
+            }
+            
+            // Adjusted elimination logic for more rounds
+            // Reduce elimination percentage to create more rounds
+            const minElimination = Math.max(1, Math.floor(gameState.currentPlayers * 0.05)); // At least 5% or 1 player
+            const maxElimination = Math.floor(gameState.currentPlayers * 0.25); // At most 25% elimination
+            
+            // Work backwards from elimination count to group size
+            let possibleGroupSizes = [];
+            
+            for (let testGroupSize = 2; testGroupSize <= Math.floor(gameState.currentPlayers / 2); testGroupSize++) {
+                const survivors = Math.floor(gameState.currentPlayers / testGroupSize) * testGroupSize;
+                const eliminated = gameState.currentPlayers - survivors;
+                
+                // Only consider group sizes that eliminate the right amount
+                if (eliminated >= minElimination && eliminated <= maxElimination && eliminated > 0) {
+                    possibleGroupSizes.push({
+                        size: testGroupSize,
+                        eliminated: eliminated,
+                        survivors: survivors
+                    });
+                }
+            }
+            
+            // If no valid group sizes found, use more flexible approach
+            if (possibleGroupSizes.length === 0) {
+                // More flexible fallback - find any group size that eliminates at least 1 player
+                for (let testGroupSize = 2; testGroupSize <= Math.floor(gameState.currentPlayers * 0.8); testGroupSize++) {
+                    const survivors = Math.floor(gameState.currentPlayers / testGroupSize) * testGroupSize;
+                    const eliminated = gameState.currentPlayers - survivors;
+                    
+                    if (eliminated > 0) {
+                        possibleGroupSizes.push({
+                            size: testGroupSize,
+                            eliminated: eliminated,
+                            survivors: survivors
+                        });
+                    }
+                }
+                
+                // Ultimate fallback if somehow still no options
+                if (possibleGroupSizes.length === 0) {
+                    groupSize = gameState.currentPlayers - 1;
+                } else {
+                    // Choose the option that eliminates the fewest (for more rounds)
+                    possibleGroupSizes.sort((a, b) => a.eliminated - b.eliminated);
+                    groupSize = possibleGroupSizes[0].size;
+                }
+            } else {
+                // Choose randomly from valid group sizes, but prefer smaller eliminations for more rounds
+                // Weight towards smaller eliminations (5-15% elimination rate)
+                const weightedChoices = possibleGroupSizes.map(option => {
+                    const eliminationRatio = option.eliminated / gameState.currentPlayers;
+                    let weight = 1;
+                    
+                    // Prefer smaller eliminations for more rounds
+                    if (eliminationRatio >= 0.05 && eliminationRatio <= 0.15) {
+                        weight = 4; // 4x more likely for 5-15% elimination
+                    } else if (eliminationRatio >= 0.05 && eliminationRatio <= 0.20) {
+                        weight = 3; // 3x more likely for 5-20% elimination
+                    } else if (eliminationRatio >= 0.05 && eliminationRatio <= 0.25) {
+                        weight = 2; // 2x more likely for 5-25% elimination
+                    }
+                    
+                    return { ...option, weight };
+                });
+                
+                // Create weighted random selection
+                const totalWeight = weightedChoices.reduce((sum, choice) => sum + choice.weight, 0);
+                let random = Math.random() * totalWeight;
+                
+                for (const choice of weightedChoices) {
+                    random -= choice.weight;
+                    if (random <= 0) {
+                        groupSize = choice.size;
+                        break;
+                    }
+                }
+            }
+            
+            gameState.currentGroupSize = groupSize;
+
+            // Preview the elimination for debugging
+            const previewSurvivors = Math.floor(gameState.currentPlayers / groupSize) * groupSize;
+            const previewEliminated = gameState.currentPlayers - previewSurvivors;
+            console.log(`Round ${gameState.round}: ${gameState.currentPlayers} players, groups of ${groupSize} → ${previewSurvivors} survive, ${previewEliminated} eliminated (${(previewEliminated/gameState.currentPlayers*100).toFixed(1)}%)`);
+
+            // Start grouping phase IMMEDIATELY - no delay
+            showGroupingPhase(groupSize);
+        }
+
+        function showGroupingPhase(groupSize) {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('groupingScreen').style.display = 'block';
+            
+            document.getElementById('groupingInstruction').textContent = `GROUP YOURSELVES INTO ${groupSize}!`;
+            
+            // Text-to-speech announcement
+            speakGroupingInstruction(groupSize);
+            
+            startGroupingCountdown();
+        }
+
+        function speakGroupingInstruction(groupSize) {
+            // Check if browser supports speech synthesis
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(`Group yourselves into ${groupSize}!`);
+                
+                // Configure voice settings for more natural speech
+                utterance.rate = 0.9; // Slightly slower for clarity and natural feel
+                utterance.pitch = 0.95; // Lower pitch for more authority and naturalness
+                utterance.volume = 1.0; // Maximum volume
+                
+                // Wait for voices to be loaded
+                const setVoice = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    if (voices.length > 0) {
+                        // Priority order for more natural voices
+                        const preferredVoices = [
+                            // Male voices (more authoritative)
+                            voices.find(voice => voice.lang.includes('en') && 
+                                        (voice.name.toLowerCase().includes('david') || 
+                                         voice.name.toLowerCase().includes('mark') ||
+                                         voice.name.toLowerCase().includes('daniel'))),
+                            // Any male voice
+                            voices.find(voice => voice.lang.includes('en') && 
+                                        (voice.name.toLowerCase().includes('male') ||
+                                         voice.name.toLowerCase().includes('man'))),
+                            // Natural sounding female voices
+                            voices.find(voice => voice.lang.includes('en') && 
+                                        (voice.name.toLowerCase().includes('samantha') ||
+                                         voice.name.toLowerCase().includes('karen') ||
+                                         voice.name.toLowerCase().includes('susan'))),
+                            // Any English voice
+                            voices.find(voice => voice.lang.includes('en-US')),
+                            voices.find(voice => voice.lang.includes('en-GB')),
+                            voices.find(voice => voice.lang.includes('en')),
+                            // Fallback to first available voice
+                            voices[0]
+                        ];
+                        
+                        // Use the first available preferred voice
+                        const selectedVoice = preferredVoices.find(voice => voice) || voices[0];
+                        utterance.voice = selectedVoice;
+                        
+                        console.log(`Selected voice: ${selectedVoice.name} (${selectedVoice.lang})`);
+                    }
+                };
+                
+                // Set voice immediately if voices are already loaded
+                if (window.speechSynthesis.getVoices().length > 0) {
+                    setVoice();
+                } else {
+                    // Wait for voices to load
+                    window.speechSynthesis.addEventListener('voiceschanged', setVoice, { once: true });
+                }
+                
+                // Show the group size number when the voice actually starts
+                utterance.onstart = function() {
+                    console.log('Voice started - showing group size number');
+                    // Make sure we're still on the grouping screen
+                    if (document.getElementById('groupingScreen').style.display !== 'none') {
+                        document.getElementById('groupSize').textContent = gameState.currentGroupSize;
+                    }
+                };
+                
+                // Start SFX AFTER voice announcement finishes
+                utterance.onend = function() {
+                    console.log('Voice announcement ended - starting intense SFX');
+                    // Small delay to ensure voice is completely finished
+                    setTimeout(() => {
+                        if (document.getElementById('groupingScreen').style.display !== 'none') {
+                            playIntenseSFX();
+                            // Also create synthetic SFX as backup
+                            createSyntheticIntenseSFX();
+                        }
+                    }, 300); // Slightly longer delay for more natural transition
+                };
+                
+                // Handle speech errors
+                utterance.onerror = function(event) {
+                    console.log('Speech synthesis error:', event.error);
+                    // Fallback to showing group size after delay
+                    setTimeout(() => {
+                        if (document.getElementById('groupingScreen').style.display !== 'none') {
+                            document.getElementById('groupSize').textContent = gameState.currentGroupSize;
+                            setTimeout(() => {
+                                playIntenseSFX();
+                                createSyntheticIntenseSFX();
+                            }, 1500);
+                        }
+                    }, 500);
+                };
+                
+                // Speak the instruction
+                window.speechSynthesis.speak(utterance);
+                
+                console.log(`Speaking: "Group yourselves into ${groupSize}!"`);
+            } else {
+                console.log('Speech synthesis not supported in this browser');
+                // Fallback: show the number after a short delay if speech synthesis isn't available
+                setTimeout(() => {
+                    document.getElementById('groupSize').textContent = groupSize;
+                    // Start SFX after showing group size (simulating voice end)
+                    setTimeout(() => {
+                        playIntenseSFX();
+                        createSyntheticIntenseSFX();
+                    }, 2000); // 2 seconds delay to simulate voice announcement duration
+                }, 500);
+            }
+        }
+
+        function startGroupingCountdown() {
+            let timeLeft = 15; // Changed from 10 to 15 seconds
+            const countdownElement = document.getElementById('countdownTimer');
+            
+            gameState.countdownTimer = setInterval(() => {
+                countdownElement.textContent = timeLeft;
+                
+                if (timeLeft <= 5) { // Adjusted threshold to last 5 seconds instead of 3
+                    countdownElement.classList.add('urgent');
+                    // Intensify SFX in final seconds
+                    if (timeLeft <= 3) { // Keep final 3 seconds for double SFX
+                        // Double up on synthetic SFX for final moments
+                        createSyntheticIntenseSFX();
+                    }
+                } else {
+                    countdownElement.classList.remove('urgent');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(gameState.countdownTimer);
+                    finishGrouping();
+                }
+                
+                timeLeft--;
+            }, 1000);
+        }
+
+        function finishGrouping() {
+            // Stop all SFX when grouping ends
+            stopIntenseSFX();
+            
+            if (gameState.countdownTimer) {
+                clearInterval(gameState.countdownTimer);
+            }
+            
+            // Calculate survivors and eliminated
+            const survivors = Math.floor(gameState.currentPlayers / gameState.currentGroupSize) * gameState.currentGroupSize;
+            const eliminated = gameState.currentPlayers - survivors;
+
+            // Safety check - ensure at least 1 elimination if we're not at end game
+            if (eliminated === 0 && survivors > 10) {
+                console.warn('No elimination occurred! Adjusting to force elimination.');
+                // Force elimination of at least 1 player
+                gameState.currentPlayers = survivors - 1;
+                const actualEliminated = 1;
+                
+                // Store corrected round results
+                gameState.gameHistory.push({
+                    round: gameState.round,
+                    groupSize: gameState.currentGroupSize,
+                    startingPlayers: survivors + actualEliminated,
+                    survivors: gameState.currentPlayers,
+                    eliminated: actualEliminated,
+                    musicDuration: gameState.currentMusicDuration / 1000
+                });
+                
+                showRoundResults(gameState.currentPlayers, actualEliminated);
+            } else {
+                gameState.currentPlayers = survivors;
+                
+                // Store round results
+                gameState.gameHistory.push({
+                    round: gameState.round,
+                    groupSize: gameState.currentGroupSize,
+                    startingPlayers: gameState.currentPlayers + eliminated,
+                    survivors: gameState.currentPlayers,
+                    eliminated: eliminated,
+                    musicDuration: gameState.currentMusicDuration / 1000
+                });
+                
+                showRoundResults(gameState.currentPlayers, eliminated);
+            }
+            
+            // Return to game screen and show results
+            document.getElementById('groupingScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+        }
+
+        function showRoundResults(survivors, eliminated) {
+            document.getElementById('musicStatus').innerHTML = 
+                `<div style="color: rgba(255, 255, 255, 0.9); font-size: 1.2em;">✅ ${survivors} participants advanced</div>
+                 <div style="color: #ff4757; font-size: 1.2em;">❌ ${eliminated} participants eliminated</div>
+                 <div style="color: rgba(255, 255, 255, 0.7); font-size: 1em; margin-top: 10px;">Music played for ${gameState.currentMusicDuration/1000}s this round</div>`;
+            
+            document.getElementById('playersRemaining').textContent = survivors;
+            document.getElementById('groupSize').textContent = gameState.currentGroupSize;
+            
+            if (survivors <= 10) {
+                setTimeout(endGame, 3000);
+            } else {
+                document.getElementById('nextRoundBtn').style.display = 'inline-block';
+            }
+        }
+
+        function nextRound() {
+            gameState.round++;
+            document.getElementById('progressFill').style.width = '0%';
+            
+            // Reset countdown timer display
+            document.getElementById('countdownTimer').textContent = '15'; // Changed from '10' to '15'
+            document.getElementById('countdownTimer').classList.remove('urgent');
+            
+            startRound();
+        }
+
+        function endGame() {
+            // Make sure all audio is stopped
+            stopIntenseSFX();
+            
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+            
+            document.getElementById('winnerCount').textContent = 
+                `${gameState.currentPlayers} participants made it to the end and won!`;
+            
+            // Show detailed game history with modern styling
+            let historyHTML = '<div class="eliminated"><h3>📊 Game Summary</h3>';
+            gameState.gameHistory.forEach(round => {
+                historyHTML += 
+                    `<div class="game-history-card">
+                        <strong>Round ${round.round}:</strong> Groups of ${round.groupSize} | 
+                        ${round.startingPlayers} → ${round.survivors} participants 
+                        (${round.eliminated} eliminated)<br>
+                        <small style="color: rgba(255, 255, 255, 0.7);">Music Duration: ${round.musicDuration}s</small>
+                    </div>`;
+            });
+            historyHTML += '</div>';
+            
+            document.getElementById('gameHistory').innerHTML = historyHTML;
+        }
+
+        function resetGame() {
+            // Clear timers
+            if (gameState.timer) clearTimeout(gameState.timer);
+            if (gameState.progressTimer) clearInterval(gameState.progressTimer);
+            if (gameState.countdownTimer) clearInterval(gameState.countdownTimer);
+            
+            // Stop any ongoing speech
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            
+            // Stop all SFX
+            stopIntenseSFX();
+            
+            // Stop video and hide indicators
+            const iframe = document.getElementById('youtubePlayer');
+            const musicIndicator = document.getElementById('musicIndicator');
+            iframe.src = '';
+            musicIndicator.style.display = 'none';
+            musicIndicator.classList.remove('stopped');
+            musicIndicator.innerHTML = '🎵 SQUID GAME MUSIC PLAYING 🎵';
+            
+            // Reset state
+            gameState = {
+                totalPlayers: 0,
+                currentPlayers: 0,
+                round: 1,
+                gameHistory: [],
+                isPlaying: false,
+                minMusicDuration: 10000, // Minimum 10 seconds
+                maxMusicDuration: 30000, // Maximum 30 seconds
+                currentMusicDuration: 0,
+                timer: null,
+                progressTimer: null,
+                countdownTimer: null,
+                currentGroupSize: 0,
+                youtubeVideoId: 'NOkjVIGxju0', // Squid Game Mingle Music
+                intenseSFXVideos: [
+                    'dQw4w9WgXcQ', // Horror tension music
+                    'kXYiU_JCYtU', // Heartbeat with horror ambience
+                    'ScMzIvxBSi4', // Emergency alarm/siren sounds
+                    'y6120QOlsfU', // Dramatic countdown music
+                    'X_8Nh5XfRw0', // Intense movie trailer music  
+                    'oHg5SJYRHA0', // Suspenseful orchestral music
+                    'ZXsQAXx_ao0', // Thriller/horror soundtrack
+                    'hT_nvWreIhg', // Ticking clock with tension
+                    'GtL1huin9EE', // Action movie intense music
+                    'Sagg08DrO5U', // Dark ambient horror sounds
+                    'jfKfPfyJRdk', // Epic battle/war music
+                    'LDU_Txk06tM', // Psycho thriller soundtrack
+                    'CevxZvSJLk8', // Industrial/mechanical sounds
+                    'wGX4obVl64w', // Dramatic chase music
+                    'QH2-TGUlwu4' // Final countdown epic music
+                ],
+                currentSFXIndex: 0
+            };
+            
+            // Reset audio
+            currentSFXFrame = null;
+            
+            // Reset UI
+            document.getElementById('setupScreen').style.display = 'block';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('groupingScreen').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'none';
+            document.getElementById('playerCount').value = '';
+            document.getElementById('progressFill').style.width = '0%';
+            
+            // Reset countdown timer display
+            document.getElementById('countdownTimer').textContent = '15'; // Changed from '10' to '15'
+            document.getElementById('countdownTimer').classList.remove('urgent');
+            
+            // Hide SFX indicator
+            document.getElementById('sfxIndicator').style.display = 'none';
+        }
+
+        // Prevent accidental page refresh during game
+        window.addEventListener('beforeunload', function(e) {
+            if (gameState.isPlaying) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Initialize audio context on first user interaction
+        document.addEventListener('click', function initAudioOnClick() {
+            initializeAudio();
+            document.removeEventListener('click', initAudioOnClick);
+        }, { once: true });
+
+        // Load voices for speech synthesis
+        window.speechSynthesis.onvoiceschanged = function() {
+            console.log('Speech synthesis voices loaded');
+        };
+    </script>
+</body>
+</html>
